@@ -4,11 +4,11 @@
 
 <div align="center">
 
-### AI engineer, with roots in hardware & embedded systems.
+### AI Engineer & Systems Builder, rooted in hardware & embedded systems.
 
-Building agents, exploring frontier models, and contributing to open source.
+Building an always-on personal agent ecosystem, wearable & physical AI interfaces, and progressive architecture tooling.
 
-[Projects](#selected-projects) · [For fun](#for-fun) · [Open source](#open-source--community) · [LinkedIn](https://www.linkedin.com/in/guanlun-sun-3b3681301/)
+[Ecosystem](#the-ecosystem) · [OpenPA](#dsh-openpa--the-symbiosis-personal-agent-ecosystem) · [Edge Combo](#wearable--ambient-edge) · [Arch-Grower](#how-it-all-grows--arch-grower) · [For fun](#for-fun) · [Open source](#open-source--community) · [LinkedIn](https://www.linkedin.com/in/guanlun-sun-3b3681301/)
 
 </div>
 
@@ -16,47 +16,96 @@ Building agents, exploring frontier models, and contributing to open source.
 
 ### About me
 
-I'm an AI engineer with a hardware and embedded-systems background. My main focus is building AI agents: the harnesses, memory, tools, and execution systems that turn model capabilities into useful applications.
+I'm an AI engineer with a hardware and embedded-systems background. Instead of stopping at single-turn chat wrappers, I build **end-to-end agent ecosystems**—spanning resident memory, prompt-injection gates, multi-channel gateways, native macOS/Android companions, and ESP32-based hardware endpoints.
 
-I like working at the cutting edge—trying new models, building around them, and finding out what holds up in real use. I'm especially interested in how models and agent harnesses work together: how context, memory, feedback, and tools shape what an agent can actually accomplish.
+I care deeply about the seam between models and real engineering: how context, memory, explicit approval boundaries, and clean architecture keep complex agent systems dependable rather than collapsing under their own weight.
 
-My hardware background still shapes how I build. I enjoy taking AI beyond the chat window and connecting it to microphones, embedded devices, and wearable interfaces.
+---
 
-### Exploring now · System One models × agent harnesses
+### The Ecosystem
 
-I'm experimenting with [Jev from TypeSafe AI](https://typesafe.ai/blog/introducing-system-one-models-and-jev) and exploring how its typed, probabilistic decisions can fit into [EHAI](https://github.com/Tobi1chi/EHAI). I'm interested in combining fast model decisions with an explicit execution framework: plans, tools, checks, and human intervention.
+My recent projects aren't isolated demos—they fit together as a personal agent stack, from ambient hardware sensing to wearable UI and the architecture engine that keeps the whole codebase sane:
 
-The Jev × EHAI integration is work in progress.
+```mermaid
+flowchart TB
+  subgraph Edge["Wearable & Ambient Edge"]
+    OR["OpenRayneo (macOS / Android)<br/>Smart Glasses · Local ASR & Voiceprint · DSH Go"]
+    ET["EchoTrigger (ESP32-S3)<br/>UDP 16 kHz PCM · Rolling Buffer · MCP"]
+  end
 
-### Selected projects
+  subgraph Core["DSH-OpenPA Ecosystem · DeepSeek Harness"]
+    IN["pa-sense · pa-mail · pa-agenda<br/>pa-policy (Prompt-Injection Gate)"]
+    PA["Main PA · pa-mem (Dreaming)<br/>pa-agentmsg (Attention Bus)"]
+    ACT["pa-browser (Chrome + noVNC)<br/>pa-ui · pa-imgateway · pa-mobile · pa-voice"]
+    IN --> PA --> ACT
+  end
 
-| Project | What I'm building |
-| :--- | :--- |
-| **[Cyrene-Agent](https://github.com/Tobi1chi/Cyrene-Agent)** | A Live2D AI desktop companion with a custom agent harness, personalized memory, voice interaction, and an extensible tool and plugin system. |
-| **[EHAI](https://github.com/Tobi1chi/EHAI)** | A locally deployable agent planning and execution framework: reviewed plans, concurrent workers, isolated workspaces, human intervention, and result verification. Coding is its first use case. |
-| **[Turbo IO](https://github.com/Tobi1chi/Turbo-IO)** | An unofficial RayNeo iO smart-glasses SDK and iOS research client, exploring voice AI and wearable access to coding agents. Source available for noncommercial use. |
-| **[EchoTrigger](https://github.com/Tobi1chi/EchoTrigger)** | An audio interface for AI agents, combining ESP32-S3 microphone hardware, short-term replay, speech transcription, and MCP. |
-| **[Skills & Small Tools](https://github.com/Tobi1chi/Skills-and-SmallTools)** | Reusable agent skills and scripts for engineering, research, and everyday development workflows. |
+  AG["arch-grower<br/>Progressive Graph IR · .arch/ Truth · export-ui"]
 
-My broader engineering background includes contributing optimization work to a **macro-placement challenge**, building [DIY VR rudder pedals](https://github.com/Tobi1chi/Vtol-VR-Rudder-Pedal), and creating an [STM32 development template](https://github.com/Tobi1chi/STM32_EnvironmentTemplate).
+  ET -->|"MCP audio context"| PA
+  OR -.->|"Wearable endpoint & roadmap bridge"| PA
+  AG -->|"123-step design · 16 modules"| Core
+  AG -->|"Architecture refactor & .arch/"| OR
+```
+
+---
+
+#### [DSH-OpenPA](https://github.com/Tobi1chi/DSH-OpenPA) · The Symbiosis Personal Agent Ecosystem
+
+An always-on personal agent built on [DeepSeek Harness](https://github.com/Tobi1chi/deepseek-harness), decomposed into **18 focused repositories** and assembled via [pa-app](https://github.com/Tobi1chi/pa-app). The guiding principle is **symbiosis with clear boundaries**: PA quietly archives, tracks, and prepares drafts on a local Linux host, surfacing only when worth your attention and gating consequential actions behind explicit approval.
+
+| Layer | Key Repositories | What It Handles |
+| :--- | :--- | :--- |
+| **Memory & Benchmarks** | [pa-mem](https://github.com/Tobi1chi/pa-mem) · [pa-mem-bench](https://github.com/Tobi1chi/pa-mem-bench) | SQLite storage, hybrid recall, nightly *Dreaming* consolidation with next-morning user correction, plus a Chinese personal-memory benchmark harness. |
+| **Sensing & Trust Gate** | [pa-sense](https://github.com/Tobi1chi/pa-sense) · [pa-mail](https://github.com/Tobi1chi/pa-mail) · [pa-agenda](https://github.com/Tobi1chi/pa-agenda) · [pa-policy](https://github.com/Tobi1chi/pa-policy) · [pa-policy-eval](https://github.com/Tobi1chi/pa-policy-eval) | Read-only source contracts, IMAP archive & approved SMTP delivery, local calendar/todos, and an indirect prompt-injection ingest gate with a bilingual eval suite. |
+| **Attention & Execution** | [pa-agentmsg](https://github.com/Tobi1chi/pa-agentmsg) · [pa-browser](https://github.com/Tobi1chi/pa-browser) | Inter-agent bus, status cards, notification budgets, and a resident Chrome sub-agent with live noVNC human takeover for logins and payments. |
+| **Surfaces & Multimodal** | [pa-ui](https://github.com/Tobi1chi/pa-ui) · [pa-imgateway](https://github.com/Tobi1chi/pa-imgateway) · [pa-mobile](https://github.com/Tobi1chi/pa-mobile) · [pa-voice](https://github.com/Tobi1chi/pa-voice) | Web board/timeline/chat UI, shared IM gateway ([Feishu](https://github.com/Tobi1chi/pa-imgateway-feishu) · [Telegram](https://github.com/Tobi1chi/pa-imgateway-telegram) · [WeCom](https://github.com/Tobi1chi/pa-imgateway-wecom) · [Weixin](https://github.com/Tobi1chi/pa-imgateway-weixin)), Flutter mobile client (Tailscale WebSocket, tiered local notifications, inline approvals & OS share sheet), and a full-duplex voice prototype. |
+
+---
+
+#### Wearable & Ambient Edge
+
+An always-on agent shouldn't live only inside a browser tab—[OpenRayneo](https://github.com/Tobi1chi/OpenRayneo) and [EchoTrigger](https://github.com/Tobi1chi/EchoTrigger) extend the loop to smart glasses and physical microphones:
+
+- **[OpenRayneo](https://github.com/Tobi1chi/OpenRayneo)** (`v1.2.0` · Swift / Kotlin) — Open-source macOS (`OpenRayneoBridge`, SceneKit, CoreAudio HAL virtual mic) & Android (Filament 3D stage) companion for **RayNeo iO** smart glasses. Handles BLE/RFCOMM/SPP transport, dual-channel audio capture, Opus decoding, local ASR & self-learning voiceprint, teleprompter/HUD, hardened localhost HTTP API, an Agent Skill, and mobile DSH Go integration (alongside early iOS exploration in [Turbo-IO](https://github.com/Tobi1chi/Turbo-IO)).
+- **[EchoTrigger](https://github.com/Tobi1chi/EchoTrigger)** (ESP32-S3 / ESP-IDF / Python / MCP) — A local-first, time-aware electronic ear. An ESP32-S3 + I2S mic streams 16 kHz PCM over UDP under an MQTT control plane to a PC rolling ring buffer and async ASR worker, exposing recent audio context to agents via **MCP**.
+- **How they pair with OpenPA:** `EchoTrigger` turns physical room audio into replayable, on-demand MCP context without cloud streaming; `OpenRayneo` brings voice capture, HUD display, and local agent hooks onto everyday smart glasses—forming the mobile/wearable sensing edge that `DSH-OpenPA`'s roadmap is built to absorb.
+
+---
+
+#### How It All Grows · [arch-grower](https://github.com/Tobi1chi/arch-grower)
+
+A zero-dependency Python **autoregressive architecture engine** (CLI + MCP) built for AI-assisted engineering. Instead of heavy upfront PRDs or chaotic vibe-coding that breaks module boundaries, `arch-grower` sits between human intuition and coding agents via a lightweight **Graph IR**:
+- Guides decisions through incremental binary trade-offs, **Typed Holes** (`?`), a **Fog** parking lot for tangential ideas, and **Walking Skeleton** end-to-end slices.
+- Isolates context so the main conversation stays focused on architecture while temporary sub-agents implement scoped slices, and exports zero-dependency interactive HTML dashboards (`export-ui`).
+- **Battle-tested on my own stack:** It drove `DSH-OpenPA` across **123 evolution steps** (16 modules across 6 stages, with 8 drill-down subsystems) and served as `.arch/` ground truth while refactoring `OpenRayneo` from a 2,978-line monolith into cohesive modules.
+
+---
 
 ### For fun
 
-Small projects driven by curiosity, usually starting with “what if?”
+Curiosity-driven experiments, hardware-tool prototypes, and playful contributions:
 
-**[Jev vs Polymarket](https://github.com/Tobi1chi/JevVSPolymarket)** — Can a model judge the odds better than a prediction market? I give Jev historical sports and esports questions, compare its probabilities with resolved outcomes and market baselines, and repeat the questions to see how consistent it is. A playground for probability and model behavior, with the experiment logs shared in the repo.
+- **[OpenCircuitLoop](https://github.com/Tobi1chi/open-circuit-loop)** *(Experimental `v0.1.0`)* — A hardware engineering toolkit for AI agents: describe circuits in Python-compatible declarative `.cdls`, compile into inspectable Design IR, compare component facts against provenance records, run ngspice scenarios or export EasyEDA ENET, and expose the workflow via 5 skills and 14 stdio MCP tools.
+  - **Strengths:** Explicit `PASS` / `FAIL` / `UNKNOWN` / `NOT_RUN` readiness gating (refusing silent passes on unverified stages), provenance-tracked evidence checks, and clean separation between modeling and simulator/EDA backends.
+  - **Limitations:** Still an experimental `v0.1.0` foundation—live primary-source fetching isn't wired (`component.resolve_sources` returns `NOT_RUN`), electrical and USB-C protocol rule coverage is partial, the KiCad adapter emits structured handoff JSON rather than a writable `.kicad_sch`, and it provides feedback to an engineer or host agent rather than autonomous repair or physical certification.
+- **[Cyrene-Agent · PR #40](https://github.com/Playa-Cyrene/Cyrene-Agent/pull/40)** *(Merged)* — Added NapCat / OneBot channel support (reverse WebSocket, adapter, action client, message normalization, media handling, tests, and docs) to the Live2D AI desktop companion.
+- **[spank · Hajimi Mode](https://github.com/Tobi1chi/spank)** *(Fork of `taigrr/spank` · [PR #51](https://github.com/taigrr/spank/pull/51))* — *"Slap your MacBook, it yells back"* via Apple Silicon's IOKit HID accelerometer. Implemented `--hajimi` audio reaction mode in my fork and submitted upstream PR #51.
+
+---
 
 ### Open source & community
 
-Open source is a big part of how I learn and build. I share tools, contribute code, and enjoy exchanging ideas with other developers—especially around agents, harness design, and AI connected to hardware.
+- **Maintainer:** Cross-community PR review, architecture governance, bilingual i18n, and release curation for [OpenRayneo](https://github.com/Tobi1chi/OpenRayneo) and [arch-grower](https://github.com/Tobi1chi/arch-grower).
+- **Upstream contributions:** [catbus · PR #25](https://github.com/cv-cat/catbus/pull/25) *(Merged — Bilibili video/article/dynamic nested-comment cursor pagination & 49 tests)*, plus reusable agent skills and scripts in [Skills-and-SmallTools](https://github.com/Tobi1chi/Skills-and-SmallTools).
 
-One contribution: [NapCat / OneBot channel support for Cyrene-Agent](https://github.com/Playa-Cyrene/Cyrene-Agent/pull/40). If you're exploring similar ideas, I'd love to compare notes through issues and discussions.
+---
 
 ### What I work with
 
-**AI engineering** · Agent harnesses / memory & context / tool calling / MCP / orchestration<br>
-**Software** · Python / TypeScript / Electron<br>
-**Hardware & embedded** · ESP32-S3 / ESP-IDF / STM32 / C++ / JLCEDA / ngspice
+**AI engineering** · Agent harnesses / long-term memory & Dreaming / prompt-injection defense / MCP & tool orchestration<br>
+**Software** · Python / TypeScript / Swift (macOS) / Kotlin (Android) / Flutter (Dart) / React / Electron<br>
+**Hardware & embedded** · ESP32-S3 / ESP-IDF / STM32 / C & C++ / BLE & RFCOMM / JLCEDA / ngspice
 
 ---
 
