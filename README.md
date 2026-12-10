@@ -36,15 +36,17 @@ flowchart TB
   subgraph Core["DSH-OpenPA Ecosystem · DeepSeek Harness"]
     IN["pa-sense · pa-mail · pa-agenda<br/>pa-policy (Prompt-Injection Gate)"]
     PA["Main PA · pa-mem (Dreaming)<br/>pa-agentmsg (Attention Bus)"]
-    ACT["pa-browser (Chrome + noVNC)<br/>pa-ui · pa-imgateway · pa-mobile · pa-voice"]
+    ACT["pa-browser (Chrome + noVNC)<br/>pa-ui · pa-imgateway · pa-voice"]
+    MOB["pa-mobile · pa-remote (Noise IK + WebRTC)"]
     IN --> PA --> ACT
+    PA <-->|"E2EE P2P / Relay"| MOB
   end
 
   AG["arch-grower<br/>Progressive Graph IR · .arch/ Truth · export-ui"]
 
   ET -->|"MCP audio context"| PA
-  OR -.->|"Wearable endpoint & roadmap bridge"| PA
-  AG -->|"123-step design · 16 modules"| Core
+  OR <-->|"Local pairing (HUD / voice / camera)"| MOB
+  AG -->|"123-step design · 16+ modules"| Core
   AG -->|"Architecture refactor & .arch/"| OR
 ```
 
@@ -52,14 +54,14 @@ flowchart TB
 
 #### [DSH-OpenPA](https://github.com/Tobi1chi/DSH-OpenPA) · The Symbiosis Personal Agent Ecosystem
 
-An always-on personal agent built on [DeepSeek Harness](https://github.com/Tobi1chi/deepseek-harness), decomposed into **18 focused repositories** and assembled via [pa-app](https://github.com/Tobi1chi/pa-app). The guiding principle is **symbiosis with clear boundaries**: PA quietly archives, tracks, and prepares drafts on a local Linux host, surfacing only when worth your attention and gating consequential actions behind explicit approval.
+An always-on personal agent built on [DeepSeek Harness](https://github.com/Tobi1chi/deepseek-harness), decomposed into **modular repositories** and assembled via [pa-app](https://github.com/Tobi1chi/pa-app). The guiding principle is **symbiosis with clear boundaries**: PA quietly archives, tracks, and prepares drafts on a local Linux host, surfacing only when worth your attention and gating consequential actions behind explicit approval.
 
 | Layer | Key Repositories | What It Handles |
 | :--- | :--- | :--- |
 | **Memory & Benchmarks** | [pa-mem](https://github.com/Tobi1chi/pa-mem) · [pa-mem-bench](https://github.com/Tobi1chi/pa-mem-bench) | SQLite storage, hybrid recall, nightly *Dreaming* consolidation with next-morning user correction, plus a Chinese personal-memory benchmark harness. |
 | **Sensing & Trust Gate** | [pa-sense](https://github.com/Tobi1chi/pa-sense) · [pa-mail](https://github.com/Tobi1chi/pa-mail) · [pa-agenda](https://github.com/Tobi1chi/pa-agenda) · [pa-policy](https://github.com/Tobi1chi/pa-policy) · [pa-policy-eval](https://github.com/Tobi1chi/pa-policy-eval) | Read-only source contracts, IMAP archive & approved SMTP delivery, local calendar/todos, and an indirect prompt-injection ingest gate with a bilingual eval suite. |
 | **Attention & Execution** | [pa-agentmsg](https://github.com/Tobi1chi/pa-agentmsg) · [pa-browser](https://github.com/Tobi1chi/pa-browser) | Inter-agent bus, status cards, notification budgets, and a resident Chrome sub-agent with live noVNC human takeover for logins and payments. |
-| **Surfaces & Multimodal** | [pa-ui](https://github.com/Tobi1chi/pa-ui) · [pa-imgateway](https://github.com/Tobi1chi/pa-imgateway) · [pa-mobile](https://github.com/Tobi1chi/pa-mobile) · [pa-voice](https://github.com/Tobi1chi/pa-voice) | Web board/timeline/chat UI, shared IM gateway ([Feishu](https://github.com/Tobi1chi/pa-imgateway-feishu) · [Telegram](https://github.com/Tobi1chi/pa-imgateway-telegram) · [WeCom](https://github.com/Tobi1chi/pa-imgateway-wecom) · [Weixin](https://github.com/Tobi1chi/pa-imgateway-weixin)), Flutter mobile client (Tailscale WebSocket, tiered local notifications, inline approvals & OS share sheet), and a full-duplex voice prototype. |
+| **Surfaces & Multimodal** | [pa-ui](https://github.com/Tobi1chi/pa-ui) · [pa-imgateway](https://github.com/Tobi1chi/pa-imgateway) · [pa-mobile](https://github.com/Tobi1chi/pa-mobile) · `pa-remote` *(upcoming)* · [pa-voice](https://github.com/Tobi1chi/pa-voice) | Web board/timeline/chat UI, shared IM gateway ([Feishu](https://github.com/Tobi1chi/pa-imgateway-feishu) · [Telegram](https://github.com/Tobi1chi/pa-imgateway-telegram) · [WeCom](https://github.com/Tobi1chi/pa-imgateway-wecom) · [Weixin](https://github.com/Tobi1chi/pa-imgateway-weixin)), Flutter mobile client + pure-Go E2EE remote edge (LAN pinned TLS / WebRTC P2P / zero-knowledge relay over `Noise_IK`, no VPN/Tailscale needed, live browser takeover, voice calls & OpenRayneo pairing), and a full-duplex voice prototype. |
 
 ---
 
@@ -69,7 +71,7 @@ An always-on agent shouldn't live only inside a browser tab—[OpenRayneo](https
 
 - **[OpenRayneo](https://github.com/Tobi1chi/OpenRayneo)** (`v1.2.0` · Swift / Kotlin) — Open-source macOS (`OpenRayneoBridge`, SceneKit, CoreAudio HAL virtual mic) & Android (Filament 3D stage) companion for **RayNeo iO** smart glasses. Handles BLE/RFCOMM/SPP transport, dual-channel audio capture, Opus decoding, local ASR & self-learning voiceprint, teleprompter/HUD, hardened localhost HTTP API, an Agent Skill, and mobile DSH Go integration (alongside early iOS exploration in [Turbo-IO](https://github.com/Tobi1chi/Turbo-IO)).
 - **[EchoTrigger](https://github.com/Tobi1chi/EchoTrigger)** (ESP32-S3 / ESP-IDF / Python / MCP) — A local-first, time-aware electronic ear. An ESP32-S3 + I2S mic streams 16 kHz PCM over UDP under an MQTT control plane to a PC rolling ring buffer and async ASR worker, exposing recent audio context to agents via **MCP**.
-- **How they pair with OpenPA:** `EchoTrigger` turns physical room audio into replayable, on-demand MCP context without cloud streaming; `OpenRayneo` brings voice capture, HUD display, and local agent hooks onto everyday smart glasses—forming the mobile/wearable sensing edge that `DSH-OpenPA`'s roadmap is built to absorb.
+- **How they pair with OpenPA:** `EchoTrigger` turns physical room audio into replayable, on-demand MCP context without cloud streaming; `OpenRayneo` pairs directly with [pa-mobile](https://github.com/Tobi1chi/pa-mobile) over local HTTP (`displayText`, notifications, voice commands, camera), bridging everyday smart glasses with the OpenPA host over E2EE WebRTC/`Noise_IK`.
 
 ---
 
@@ -104,8 +106,8 @@ Curiosity-driven experiments, hardware-tool prototypes, and playful contribution
 ### What I work with
 
 **AI engineering** · Agent harnesses / long-term memory & Dreaming / prompt-injection defense / MCP & tool orchestration<br>
-**Software** · Python / TypeScript / Swift (macOS) / Kotlin (Android) / Flutter (Dart) / React / Electron<br>
-**Hardware & embedded** · ESP32-S3 / ESP-IDF / STM32 / C & C++ / BLE & RFCOMM / JLCEDA / ngspice
+**Software** · Python / TypeScript / Go / Swift (macOS) / Kotlin (Android) / Flutter (Dart) / React / Electron<br>
+**Hardware & networking** · ESP32-S3 / ESP-IDF / STM32 / C & C++ / BLE & RFCOMM / WebRTC & Noise IK / JLCEDA / ngspice
 
 ---
 
